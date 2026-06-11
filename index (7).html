@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento Premium - Salão & Barbearia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        body {
+            background: #121212;
+            color: #e0e0e0;
+            padding-bottom: 40px;
+        }
+        
+        /* Barra de Teste Grátis */
+        .badge-teste {
+            background: #d4af37;
+            color: #000;
+            text-align: center;
+            padding: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Premium (Preto e Ouro) */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1e1e1e, #0a0a0a);
+            border-radius: 20px;
+            border: 1px solid #d4af37;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.1);
+        }
+        .header h1 {
+            color: #d4af37;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        h2 {
+            color: #d4af37;
+            font-size: 1.2rem;
+            margin: 20px 0 10px 0;
+        }
+
+        /* Seleção de Serviços */
+        .grid-servicos {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .card-servico {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+        .card-servico.selected {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.05);
+        }
+        .servico-nome { font-weight: bold; color: #fff; }
+        .servico-preco { color: #d4af37; font-weight: bold; }
+
+        /* Grade de Horários */
+        .grid-horarios {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .btn-horario {
+            background: #1e1e1e;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .btn-horario.selected {
+            background: #d4af37;
+            color: #000;
+            font-weight: bold;
+            border-color: #d4af37;
+        }
+
+        /* Formulário e Inputs */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        input:focus { border-color: #d4af37; }
+
+        /* Botão Principal */
+        .btn-confirmar {
+            width: 100%;
+            background: #d4af37;
+            color: #000;
+            padding: 15px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Área de Login / Admin */
+        .admin-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .admin-link a {
+            color: #666;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+        .painel-admin {
+            background: #1a1a1a;
+            border: 1px dashed #d4af37;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+        }
+        .lista-admin-itens {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            background: #121212;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .item-admin-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #222;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .btn-remover-item {
+            color: #ff4444;
+            cursor: pointer;
+            font-weight: bold;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+        }
+        .lista-admin-horarios {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .tag-horario-admin {
+            background: #333;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .tag-horario-admin span {
+            color: #ff4444;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .admin-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="badge-teste" id="bannerTeste">
+        🚀 PERÍODO DE TESTE ATIVO: Aproveite 7 dias grátis!
+    </div>
+
+    <div class="container">
+        
+        <div class="header">
+            <h1 id="nomeSalao">Salão & Barbearia Estilo</h1>
+            <p>Agendamento Online Rápido e Descomplicado</p>
+        </div>
+
+        <div id="fluxoCliente">
+            <h2>1. Selecione o Serviço</h2>
+            <div class="grid-servicos" id="listaServicos">
+                </div>
+
+            <h2>2. Escolha o Horário</h2>
+            <input type="date" id="dataAgendamento" onchange="atualizarHorariosDisponiveis()">
+            
+            <div class="grid-horarios" id="containerHorarios">
+                </div>
+
+            <h2>3. Seus Dados</h2>
+            <input type="text" id="nomeCliente" placeholder="Digite seu nome completo">
+
+            <button class="btn-confirmar" onclick="enviarWhatsApp()">⚡ Confirmar Agendamento pelo WhatsApp</button>
+        </div>
+
+        <div id="areaAdmin" style="display: none;" class="painel-admin">
+            <h3 style="color: #d4af37; margin-bottom: 15px; text-align: center;">👑 Painel de Controle do Salão</h3>
+            
+            <h4 style="color: #fff; margin-bottom: 8px; font-size: 0.9rem;">🏢 Nome do Estabelecimento:</h4>
+            <div class="admin-row">
+                <input type="text" id="inputNomeSalao" placeholder="Digite o nome do seu salão">
+                <button onclick="salvarNomeSalao()" style="background: #d4af37; color: black; border: none; padding: 0 15px; height: 45px; border-radius: 8px; cursor: pointer; font-weight: bold;">Salvar</button>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+
+            <h4 style="color: #fff; margin-bottom: 8px; font-size: 0.9rem;">✂️ Gerenciar Serviços e Preços:</h4>
+            <div class="lista-admin-itens" id="listaAdminServicos"></div>
+            
+            <div class="admin-row">
+                <input type="text" id="novoServicoNome" placeholder="Nome (ex: Sobrancelha)" style="margin-bottom: 0; flex: 2;">
+                <input type="text" id="novoServicoPreco" placeholder="Preço (ex: 20,00)" style="margin-bottom: 0; flex: 1;">
+            </div>
+            <button onclick="adicionarServico()" style="background: #28a745; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px;">+ Adicionar Serviço</button>
+
+            <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+
+            <h4 style="color: #fff; margin-bottom: 8px; font-size: 0.9rem;">⏰ Gerenciar Horários da Grade:</h4>
+            <div class="lista-admin-horarios" id="listaAdminHorarios"></div>
+
+            <div style="display: flex; gap: 10px;">
+                <input type="time" id="novoHorarioInput" style="margin-bottom: 0; flex: 1;">
+                <button onclick="adicionarHorario()" style="background: #28a745; color: white; border: none; padding: 0 15px; border-radius: 8px; cursor: pointer; font-weight: bold;">+ Add</button>
+            </div>
+            
+            <button onclick="fazerLogoutAdmin()" style="background: #333; color: #fff; width: 100%; border: none; padding: 10px; border-radius: 8px; margin-top: 25px; cursor: pointer; font-size: 0.85rem; font-weight: bold;">Sair do Painel Admin</button>
+        </div>
+
+        <div class="admin-link" id="linkLoginAdmin">
+            <a href="javascript:void(0)" onclick="promptLoginAdmin()">Área do Administrador</a>
+        </div>
+
+    </div>
+
+    <script>
+        // Configurações e Dados Padrão
+        let nomeSalaoAtual = "Salão & Barbearia Estilo";
+        let servicosPadrao = [
+            { nome: "✂️ Corte Masculino", preco: "35,00" },
+            { nome: "🪒 Barba Completa", preco: "25,00" },
+            { nome: "🔥 Combo Cabelo + Barba", preco: "55,00" }
+        ];
+        let horariosPadrao = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+        
+        let servicoSelecionado = "";
+        let precoSelecionado = "";
+        let horarioSelecionado = "";
+
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "salao123";
+
+        function inicializarSistema() {
+            // Carrega Nome do Salão
+            const nomeSalvo = localStorage.getItem('salao_nome');
+            if (nomeSalvo) nomeSalaoAtual = nomeSalvo;
+            document.getElementById('nomeSalao').innerText = nomeSalaoAtual;
+            document.getElementById('inputNomeSalao').value = nomeSalaoAtual;
+
+            // Carrega Horários
+            const horariosSalvos = localStorage.getItem('salao_horarios');
+            if (horariosSalvos) horariosPadrao = JSON.parse(horariosSalvos);
+            
+            // Carrega Serviços
+            const servicosSalvos = localStorage.getItem('salao_servicos');
+            if (servicosSalvos) servicosPadrao = JSON.parse(servicosSalvos);
+            
+            // Configura calendário
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('dataAgendamento').min = hoje;
+            document.getElementById('dataAgendamento').value = hoje;
+
+            renderizarServicosCliente();
+            atualizarHorariosDisponiveis();
+            verificarSessaoAdmin();
+        }
+
+        // SALVAR ALTERAÇÃO DO NOME DO SALÃO
+        function salvarNomeSalao() {
+            const novoNome = document.getElementById('inputNomeSalao').value.trim();
+            if (!novoNome) {
+                alert("O nome do salão não pode ficar em branco!");
+                return;
+            }
+            nomeSalaoAtual = novoNome;
+            localStorage.setItem('salao_nome', novoNome);
+            document.getElementById('nomeSalao').innerText = novoNome;
+            alert("Nome do salão atualizado com sucesso!");
+        }
+
+        // RENDERIZADORES DO FLUXO DO CLIENTE
+        function renderizarServicosCliente() {
+            const container = document.getElementById('listaServicos');
+            container.innerHTML = servicosPadrao.map((s, index) => `
+                <div class="card-servico" id="servico-card-${index}" onclick="selecionarServico(this, '${s.nome}', '${s.preco}')">
+                    <span class="servico-nome">${s.nome}</span>
+                    <span class="servico-preco">R$ ${s.preco}</span>
+                </div>
+            `).join('');
+            
+            servicoSelecionado = "";
+            precoSelecionado = "";
+        }
+
+        function atualizarHorariosDisponiveis() {
+            const container = document.getElementById('containerHorarios');
+            horariosPadrao.sort();
+            
+            container.innerHTML = horariosPadrao.map(h => `
+                <div class="btn-horario" onclick="selecionarHorario(this, '${h}')">${h}</div>
+            `).join('');
+            
+            horarioSelecionado = "";
+        }
+
+        function selecionarServico(elemento, nome, preco) {
+            document.querySelectorAll('.card-servico').forEach(el => el.classList.remove('selected'));
+            elemento.classList.add('selected');
+            servicoSelecionado = nome;
+            precoSelecionado = `R$ ${preco}`;
+        }
+
+        function selecionarHorario(elemento, horario) {
+            document.querySelectorAll('.btn-horario').forEach(el => el.classList.remove('selected'));
+            elemento.classList.add('selected');
+            horarioSelecionado = horario;
+        }
+
+        // MECANISMO DE LOGIN DO ADMIN
+        function promptLoginAdmin() {
+            const user = prompt("Usuário do Administrador:");
+            const pass = prompt("Senha do Administrador:");
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                sessionStorage.setItem('admin_logado', 'true');
+                verificarSessaoAdmin();
+            } else {
+                alert("Dados incorretos!");
+            }
+        }
+
+        function verificarSessaoAdmin() {
+            const logado = sessionStorage.getItem('admin_logado');
+            const painel = document.getElementById('areaAdmin');
+            const link = document.getElementById('linkLoginAdmin');
+            const banner = document.getElementById('bannerTeste');
+
+            if (logado === 'true') {
+                painel.style.display = 'block';
+                link.style.display = 'none';
+                banner.style.display = 'none'; // Esconde o banner de teste quando o admin tá logado
+                renderizarGerenciadorServicos();
+                renderizarHorariosAdmin();
+            } else {
+                painel.style.display = 'none';
+                link.style.display = 'block';
+                banner.style.display = 'block';
+            }
+        }
+
+        // GERENCIAMENTO DE SERVIÇOS (ADMIN)
+        function renderizarGerenciadorServicos() {
+            const container = document.getElementById('listaAdminServicos');
+            container.innerHTML = servicosPadrao.map((s, index) => `
+                <div class="item-admin-linha">
+                    <span>${s.nome} - <strong>R$ ${s.preco}</strong></span>
+                    <button class="btn-remover-item" onclick="removerServico(${index})">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        function adicionarServico() {
+            const nomeInput = document.getElementById('novoServicoNome');
+            const precoInput = document.getElementById('novoServicoPreco');
+            
+            const nome = nomeInput.value.trim();
+            const preco = precoInput.value.trim();
+
+            if (!nome || !preco) {
+                alert("Preencha o nome do serviço e o valor!");
+                return;
+            }
+
+            servicosPadrao.push({ nome: nome, preco: preco });
+            localStorage.setItem('salao_servicos', JSON.stringify(servicosPadrao));
+
+            nomeInput.value = "";
+            precoInput.value = "";
+            
+            renderizarGerenciadorServicos();
+            renderizarServicosCliente();
+        }
+
+        function removerServico(index) {
+            if (confirm(`Deseja remover o serviço "${servicosPadrao[index].nome}"?`)) {
+                servicosPadrao.splice(index, 1);
+                localStorage.setItem('salao_servicos', JSON.stringify(servicosPadrao));
+                renderizarGerenciadorServicos();
+                renderizarServicosCliente();
+            }
+        }
+
+        // GERENCIAMENTO DE HORÁRIOS (ADMIN)
+        function renderizarHorariosAdmin() {
+            const container = document.getElementById('listaAdminHorarios');
+            horariosPadrao.sort();
+            container.innerHTML = horariosPadrao.map(h => `
+                <div class="tag-horario-admin">
+                    ${h} <span onclick="removerHorario('${h}')">&times;</span>
+                </div>
+            `).join('');
+        }
+
+        function adicionarHorario() {
+            const input = document.getElementById('novoHorarioInput');
+            const valor = input.value;
+
+            if (!valor) return;
+            if (horariosPadrao.includes(valor)) {
+                alert("Este horário já existe!");
+                return;
+            }
+
+            horariosPadrao.push(valor);
+            localStorage.setItem('salao_horarios', JSON.stringify(horariosPadrao));
+            
+            input.value = "";
+            renderizarHorariosAdmin();
+            atualizarHorariosDisponiveis();
+        }
+
+        function removerHorario(horario) {
+            if (confirm(`Deseja remover o horário ${horario}?`)) {
+                horariosPadrao = horariosPadrao.filter(h => h !== horario);
+                localStorage.setItem('salao_horarios', JSON.stringify(horariosPadrao));
+                renderizarHorariosAdmin();
+                atualizarHorariosDisponiveis();
+            }
+        }
+
+        function fazerLogoutAdmin() {
+            sessionStorage.removeItem('admin_logado');
+            verificarSessaoAdmin();
+        }
+
+        // DISPARO DO WHATSAPP
+        function enviarWhatsApp() {
+            const dataInput = document.getElementById('dataAgendamento').value;
+            const nomeCliente = document.getElementById('nomeCliente').value.trim();
+
+            if (!servicoSelecionado) { alert("Por favor, selecione um serviço!"); return; }
+            if (!horarioSelecionado) { alert("Por favor, escolha um horário!"); return; }
+            if (!nomeCliente) { alert("Por favor, digite seu nome!"); return; }
+
+            const dataFormatada = dataInput.split('-').reverse().join('/');
+
+            const mensagem = `📌 *Novo Agendamento*\n\n🏢 *Estabelecimento:* ${nomeSalaoAtual}\n👤 *Cliente:* ${nomeCliente}\n💇‍♂️ *Serviço:* ${servicoSelecionado}\n💰 *Valor:* ${precoSelecionado}\n📅 *Data:* ${dataFormatada}\n⏰ *Horário:* ${horarioSelecionado}`;
+            
+            // Adicione aqui o número de WhatsApp real do Salão de Beleza
+            const numeroSalao = "5511999999999"; 
+            const url = `https://wa.me/${numeroSalao}?text=${encodeURIComponent(mensagem)}`;
+            
+            window.open(url, '_blank');
+        }
+
+        document.addEventListener("DOMContentLoaded", inicializarSistema);
+    </script>
+</body>
+</html>
